@@ -2,14 +2,24 @@
 
 declare(strict_types=1);
 
-namespace App\Models;
+namespace Liberu\CRM\Advertising\Models;
 
-use App\Traits\IsTenantModel;
-use App\Traits\MasksFields;
+use Liberu\Foundation\Organizations\Traits\IsTenantModel;
+use Liberu\CRM\Core\Traits\MasksFields;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class AdSet extends Model
+/**
+ * @property AdvertisingAccount|null $advertisingAccount
+ * @property string $name
+ * @property string|null $external_id
+ * @property string $status
+ * @property string|null $objective
+ * @property string|null $budget
+ * @property string|null $budget_type
+ * @property array|null $metadata
+ */
+class Campaign extends Model
 {
     use HasFactory;
     use IsTenantModel;
@@ -21,19 +31,21 @@ class AdSet extends Model
     protected $fillable = [
         'team_id',
         'advertising_account_id',
-        'campaign_id',
         'name',
         'external_id',
         'status',
+        'objective',
         'budget',
         'budget_type',
-        'targeting',
+        'start_date',
+        'end_date',
         'metadata',
     ];
 
     protected $casts = [
         'budget' => 'decimal:2',
-        'targeting' => 'array',
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
         'metadata' => 'array',
     ];
 
@@ -42,9 +54,9 @@ class AdSet extends Model
         return $this->belongsTo(AdvertisingAccount::class);
     }
 
-    public function campaign()
+    public function adSets()
     {
-        return $this->belongsTo(Campaign::class);
+        return $this->hasMany(AdSet::class);
     }
 
     public function ads()
